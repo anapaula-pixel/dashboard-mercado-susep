@@ -1946,3 +1946,10 @@ body[data-aba="uf"] .lk-copiar { margin-left: auto; }
 #aba-geral .ev.parc .ev-trilho i { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .4) 0 4px, transparent 4px 8px); }
 #aba-geral .ev-nota { margin-top: 10px; }
 @media (max-width: 600px) { #aba-geral .kc-evo .kc-cab { flex-wrap: wrap; } }
+/* Visão geral > Ramos com maior peso na carteira: lista ocupa a altura do card, ao lado da Evolução do GWP */
+#aba-geral .kc-cart .ct-lista { flex: 1; justify-content: space-evenly; padding-block: 4px; }
+#aba-geral .kc-cart .ct-item { font-size: 14px; padding-block: 10px; }
+#aba-geral .kc-cart .ct-tr { height: 16px; border-radius: 4px; }
+#aba-geral .kc-cart .ct-tr i { border-radius: 4px; }
+#aba-geral .kc-cart .ct-nota { margin-top: 0; }
+@media (max-width: 600px) { #aba-geral .kc-cart .ct-item { font-size: 13px; padding-block: 8px; } #aba-geral .kc-cart .ct-tr { height: 12px; } }
