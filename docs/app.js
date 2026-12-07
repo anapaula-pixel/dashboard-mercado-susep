@@ -243,8 +243,10 @@
       pos: pos >= 0 ? pos + 1 : null, posP: posP >= 0 ? posP + 1 : null,
       sin: c[1] > 0 ? (c[2] / c[1]) * 100 : null, // sinistro ocorrido ÷ prêmio ganho (a mesma conta que a SUSEP publica)
       com: c[1] > 0 ? (c[3] / c[1]) * 100 : null, // despesa comercial ÷ prêmio ganho (é apropriada ao longo da vigência)
-      comis: c[6] > 0 ? (c[4] / c[6]) * 100 : null,
-      outros: c[6] > 0 ? (c[5] / c[6]) * 100 : null,
+      // divisão da despesa como a seguradora lançou no FIP (quadro 8); só aparece no tooltip da despesa
+      // (as duas partes repartem o índice da despesa na proporção lançada, para somarem exatamente o total)
+      vig: c[1] > 0 && c[4] + c[5] > 0 ? ((c[3] / c[1]) * 100 * c[4]) / (c[4] + c[5]) : null,
+      outAq: c[1] > 0 && c[4] + c[5] > 0 ? ((c[3] / c[1]) * 100 * c[5]) / (c[4] + c[5]) : null,
     };
   }
   // Série mensal por entidade (pe)
@@ -716,7 +718,7 @@
     ccPerdeu: "Ramos em que o market share da Akad caiu mais de 0,05 p.p. no período do filtro contra o mesmo período do ano anterior. A porcentagem soma o peso desses ramos no GWP da Akad, para mostrar se a perda está nos ramos que mais importam.",
     ccGanho: "Diferença do market share da Akad em cada ramo no período do filtro contra o mesmo período do ano anterior, em pontos percentuais (p.p.). Peso na carteira: quanto o ramo representa do GWP da Akad. Maior ganho de market share: a seguradora que mais aumentou o market share no ramo.",
     mkRank: "Todas as seguradoras com prêmio nos ramos que a Akad acompanha, do maior para o menor GWP. Market share sobre o GWP de todas as seguradoras nesses ramos, crescimento do GWP contra o mesmo período do ano anterior, sinistralidade (sinistro ocorrido ÷ prêmio ganho, a conta da SUSEP), em quantos dos ramos acompanhados a seguradora tem prêmio e quanto esses ramos pesam no GWP total dela.",
-    ccFicha: "Os ramos em que a seguradora tem prêmio no período, do maior para o menor GWP. O filtro mostra todos ou só os que a Akad também acompanha. Posição e variação no ranking do ramo, market share e variação em p.p., crescimento do GWP, sinistralidade (sinistro ocorrido ÷ prêmio ganho, a conta da SUSEP, com a do mercado no ramo ao lado), comissão e outros custos de aquisição (sobre o prêmio ganho) e a posição da Akad no mesmo ramo.",
+    ccFicha: "Os ramos em que a seguradora tem prêmio no período, do maior para o menor GWP. O filtro mostra todos ou só os que a Akad também acompanha. Posição e variação no ranking do ramo, market share e variação em p.p., crescimento do GWP, sinistralidade (sinistro ocorrido ÷ prêmio ganho, a conta da SUSEP, com a do mercado no ramo ao lado), despesa comercial (despesa ÷ prêmio ganho, o índice que a SUSEP usa, com a do mercado ao lado) e a posição da Akad no mesmo ramo.",
     ccRes: "Parte do GWP repassada a resseguradoras (prêmio de resseguro cedido ÷ GWP). Quanto maior, mais a seguradora depende de resseguro para aceitar o risco.",
     trCresc: "Quanto o mercado do ramo cresceu nos últimos 12 meses até o fim do período escolhido, contra os 12 meses anteriores. É o crescimento usado para posicionar o ramo na matriz.",
     sinTri: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, somando os meses de cada grupo (mês, bimestre ou trimestre) dentro do período do filtro. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Fonte:** SUSEP (SES).\n\nA linha contínua é o período do filtro e a tracejada, o mesmo período do ano anterior. A linha de 100% marca o ponto em que os sinistros igualam o prêmio. Mês a mês o índice oscila mais: em ramos pequenos um sinistro grande mexe muito no número, e quando as reservas caem o índice pode até ficar negativo.",
@@ -1480,7 +1482,7 @@
             <tr class="rk-sub"><th class="n ord rk-g1" data-col="pe">${perA}</th><th class="n ord rk-ant" data-col="peP">${perR}</th>
               <th class="n ord rk-g1" data-col="share">Atual</th>
               <th class="n ord rk-g1" data-col="pg" title="Parte do prêmio que corresponde ao período já decorrido das apólices">${perA}</th>
-              <th class="n ord rk-g1" data-col="dc" title="Despesa comercial: custos de aquisição do período, como comissão de corretagem e agenciamento">Despesa</th><th class="n ord" data-col="comis" title="Custos de aquisição ligados à vigência da apólice (na prática, comissão de corretagem e agenciamento), sobre o prêmio ganho">Comissão</th>
+              <th class="n ord rk-g1" data-col="dc" title="Despesa comercial: custos de aquisição do período (comissão de corretagem, agenciamento e outros)">Despesa</th><th class="n ord" data-col="com" title="Despesa comercial ÷ prêmio ganho, o índice que a SUSEP usa (IDC)">Índice</th>
              <th class="n ord rk-g1" data-col="so" title="Sinistro ocorrido: sinistros do período, incluindo a variação das reservas (como IBNR)">Ocorrido</th><th class="n ord" data-col="sin" title="Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica">Sinistralidade</th></tr></thead>
             <tbody>${visTab.map((x) => `
               <tr class="${x.k === AKAD ? "akad" : "clic"}${x === akFora ? " rk-fora" : ""}" data-ent="${esc(x.k)}">
@@ -1489,8 +1491,8 @@
                 <td class="n rk-ant">${x.peP > 0 ? reais(x.peP) : "–"}</td>
                 <td class="n rk-g1">${pct(x.share)}<span class="barrinha" style="width:${Math.max(2, Math.min(60, (x.share || 0) * 1.2))}px;${x.k === AKAD ? "" : "background:var(--axis)"}"></span></td>
                 <td class="n rk-g1">${rsSin(x.pg)}</td>
-                <td class="n rk-g1">${rsSin(x.dc)}</td>
-                <td class="n">${x.comis == null ? '<span class="sub-i" title="A SUSEP não abriu o custo para esta seguradora">–</span>' : pct(x.comis)}</td>
+                <td class="n rk-g1"><span class="rk-dsp" data-tip="${esc(`<b>Despesa comercial: ${rsSin(x.dc)}</b><div>${pct(x.com)} do prêmio ganho</div>${x.vig != null ? `<div class="tt-sep">Como a seguradora lançou no FIP:</div><div class="lin"><span>Ligado à vigência (comissão e agenciamento)</span><b>${pct(x.vig)}</b></div><div class="lin"><span>Outros custos de aquisição</span><b>${pct(x.outAq)}</b></div><div class="tt-nota">Essa divisão depende de como cada seguradora lança o custo.</div>` : `<div class="tt-nota">A seguradora não detalhou esse custo no FIP.</div>`}`)}">${rsSin(x.dc)}</span></td>
+                <td class="n">${pct(x.com)}</td>
                 <td class="n rk-g1">${rsSin(x.so)}</td>
                 <td class="n">${pct(x.sin)}</td>
               </tr>`).join("")}
@@ -1508,7 +1510,7 @@
       </div>`;
 
     $("#rk-mais")?.addEventListener("click", () => { S.rankTodas = !S.rankTodas; renderLinhas(); });
-    el.querySelectorAll(".rk-tab .pos-grp").forEach((g) => {
+    el.querySelectorAll(".rk-tab .pos-grp, .rk-tab .rk-dsp").forEach((g) => {
       g.addEventListener("mousemove", (ev) => mostrarTip(g.dataset.tip, ev));
       g.addEventListener("mouseleave", esconderTip);
     });
@@ -2104,8 +2106,8 @@
       const ac = codAkad.has(cod);
       Gp.todos += gp; if (ac) Gp.akad += gp;
       if (!x || x[0] <= 0) return;
-      let tc = 0, ti = 0, tp = 0, tgn = 0;
-      for (const y of c[ri].values()) { tc += y[0]; ti += y[2]; tgn += y[1]; }
+      let tc = 0, ti = 0, tp = 0, tgn = 0, tdc = 0;
+      for (const y of c[ri].values()) { tc += y[0]; ti += y[2]; tgn += y[1]; tdc += y[3]; }
       for (const y of p[ri].values()) tp += y[0];
       const rk = rkDe2(c[ri]), rkp = rkDe2(p[ri]);
       const sh = tc > 0 ? (x[0] / tc) * 100 : null;
@@ -2114,7 +2116,11 @@
       todas.push({ ri, cod, ac, l, nome: l ? l.nome : (NOMES_RAMO_OUT[cod] || nomeRamoSusep(nomeS)), mi: ti, mg: tc, mgn: tgn, g: x[0], gp, ganho: x[1], inc: x[2], desp: x[3],
         pos: rk.indexOf(ki) + 1, posP: temP ? rkp.indexOf(ki) + 1 : 0, sh, dsh: temP && sh != null && shp != null && tp > 0 ? sh - shp : null,
         cr: temP ? cresc(x[0], gp) : null, sin: x[1] > 0 ? (x[2] / x[1]) * 100 : null, msin: tgn > 0 ? (ti / tgn) * 100 : null, // sinistro ocorrido ÷ prêmio ganho
-        comis: x[6] > 0 ? (x[4] / x[6]) * 100 : null, outros: x[6] > 0 ? (x[5] / x[6]) * 100 : null, akPos: ai == null ? 0 : rk.indexOf(ai) + 1 });
+        dsp: x[1] > 0 ? (x[3] / x[1]) * 100 : null, mdsp: tgn > 0 ? (tdc / tgn) * 100 : null, // despesa comercial ÷ prêmio ganho (IDC da SUSEP)
+        // divisão da despesa como a seguradora lançou no FIP (quadro 8), só no tooltip
+        vig: x[1] > 0 && (x[4] || 0) + (x[5] || 0) > 0 ? ((x[3] / x[1]) * 100 * x[4]) / (x[4] + x[5]) : null,
+        outAq: x[1] > 0 && (x[4] || 0) + (x[5] || 0) > 0 ? ((x[3] / x[1]) * 100 * x[5]) / (x[4] + x[5]) : null,
+        akPos: ai == null ? 0 : rk.indexOf(ai) + 1 });
     });
     if (!todas.length) { el.innerHTML = `${cab}<p class="carregando">${esc(nomeC(k))} não tem prêmio em ${perC}.</p>`; return; }
     const doAkad = todas.filter((r) => r.ac);
@@ -2128,7 +2134,7 @@
     const nome = nomeC(k);
     // ordenação: clique no título da coluna (de novo inverte)
     if (!S.fichaOrd) S.fichaOrd = { col: "g", dir: -1 };
-    const COLS = [["nome", "Ramo", ""], ["g", "GWP", "n"], ["pos", "Posição", "n"], ["sh", "Market share", "n"], ["dsh", "Variação de market share", "n"], ["cr", "Cresc.", "n"], ["sin", "Sinistralidade <small>(mercado)</small>", "n"], ["comis", "Comissão", "n"], ["outros", "Outros custos", "n"], ["akPos", "Akad", "n"]];
+    const COLS = [["nome", "Ramo", ""], ["g", "GWP", "n"], ["pos", "Posição", "n"], ["sh", "Market share", "n"], ["dsh", "Variação de market share", "n"], ["cr", "Cresc.", "n"], ["sin", "Sinistralidade <small>(mercado)</small>", "n"], ["dsp", "Despesa comercial <small>(mercado)</small>", "n"], ["akPos", "Akad", "n"]];
     const valor = (r, col) => (col === "akPos" ? r.akPos || null : col === "pos" ? r.pos || null : r[col]);
     const ordenar = (l) => {
       const { col, dir } = S.fichaOrd;
@@ -2146,11 +2152,17 @@
       const cl = r.msin == null ? "" : r.sin > r.msin + 5 ? "dn" : r.sin < r.msin - 5 ? "up" : "";
       return `<span class="${cl}">${nf0.format(r.sin)}%</span> <span class="c2-mm">${r.msin == null ? "" : nf0.format(r.msin) + "%"}</span>`;
     };
+    const dspCel = (r) => {
+      if (r.dsp == null) return `<span>–</span> <span class="c2-mm">${r.mdsp == null ? "" : nf0.format(r.mdsp) + "%"}</span>`;
+      const cl = r.mdsp == null ? "" : r.dsp > r.mdsp + 5 ? "dn" : r.dsp < r.mdsp - 5 ? "up" : "";
+      const tip = `<b>Despesa comercial: ${reais(r.desp)}</b><div>${pct(r.dsp)} do prêmio ganho${r.mdsp == null ? "" : ` (mercado: ${pct(r.mdsp)})`}</div>${r.vig != null ? `<div class="tt-sep">Como a seguradora lançou no FIP:</div><div class="lin"><span>Ligado à vigência (comissão e agenciamento)</span><b>${pct(r.vig)}</b></div><div class="lin"><span>Outros custos de aquisição</span><b>${pct(r.outAq)}</b></div><div class="tt-nota">Essa divisão depende de como cada seguradora lança o custo.</div>` : `<div class="tt-nota">A seguradora não detalhou esse custo no FIP.</div>`}`;
+      return `<span class="c2-dsp ${cl}" data-tip="${esc(tip)}">${nf0.format(r.dsp)}%</span> <span class="c2-mm">${r.mdsp == null ? "" : nf0.format(r.mdsp) + "%"}</span>`;
+    };
     const linha = (r) => {
       const abre = r.ac && r.l;
       return `<tr class="${abre ? "clic" : "fora"}"${abre ? ` data-abrir="${r.l.id}" tabindex="0"` : ""}><td class="c2-atn">${r.ac && S.fichaVis !== "akad" ? '<i class="c2-dot" aria-hidden="true"></i>' : ""}${esc(r.nome)}</td><td class="n">${reais(r.g)}</td><td class="n"><b>${r.pos}º</b> ${movHtml(r.pos, r.posP).replace(/ title="[^"]*"/, "")}</td><td class="n">${r.sh == null ? "–" : pctPart(r.sh)}</td>
         <td class="n ${r.dsh == null ? "" : clsV(r.dsh)}">${r.dsh == null ? "–" : ppT(r.dsh)}</td><td class="n ${r.cr == null ? "" : r.cr < 0 ? "dn" : "up"}">${r.cr == null ? (temP ? "novo" : "–") : r.cr > 999 ? "> +999%" : sg(r.cr) + nf0.format(Math.abs(r.cr)) + "%"}</td>
-        <td class="n">${sinCel(r)}</td><td class="n">${r.comis == null ? "–" : nf0.format(r.comis) + "%"}</td><td class="n">${r.outros == null ? "–" : nf0.format(r.outros) + "%"}</td><td class="n">${r.akPos ? r.akPos + "º" : '<span class="c2-mm">–</span>'}</td></tr>`;
+        <td class="n">${sinCel(r)}</td><td class="n">${dspCel(r)}</td><td class="n">${r.akPos ? r.akPos + "º" : '<span class="c2-mm">–</span>'}</td></tr>`;
     };
     const ord = ordenar(vis);
     const corte = S.fichaVis === "akad" || S.fichaTodos ? ord.length : Math.min(CC_LIMITE, ord.length);
@@ -2194,6 +2206,10 @@
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
     });
     ligar();
+    el.querySelectorAll(".c2-dsp").forEach((g) => {
+      g.addEventListener("mousemove", (ev) => mostrarTip(g.dataset.tip, ev));
+      g.addEventListener("mouseleave", esconderTip);
+    });
     el.querySelector("table.c2-at thead").addEventListener("click", (e) => {
       const t = e.target.closest("th[data-col]");
       if (!t) return;
@@ -3243,7 +3259,7 @@
         <summary>Como calculamos cada indicador</summary>
         <div class="tab-wrap"><table>
           <thead><tr><th>Indicador</th><th>Conta</th><th>Base da SUSEP</th><th>O que fica de fora</th></tr></thead>
-          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, líquido de cosseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + variação das reservas de sinistros, como o IBNR. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização ÷ prêmio ganho. Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Comissão e outros custos</th><td>Custos de aquisição ligados à vigência (comissão e agenciamento) e demais custos de aquisição, ÷ prêmio ganho.</td><td>FIP, quadro 8</td><td>Ramos em que a SUSEP não abre o custo.</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas (sinistro ocorrido − sinistro avisado), cada uma ÷ a soma das quatro. Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
+          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, líquido de cosseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + variação das reservas de sinistros, como o IBNR. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização (comissão de corretagem, agenciamento e outros custos de aquisição) ÷ prêmio ganho, o índice de custo de aquisição que a SUSEP usa (IDC). Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho. A SUSEP não publica a comissão separada. Ao passar o mouse na despesa, aparece a divisão que a seguradora lançou no FIP (custo ligado à vigência, como comissão e agenciamento, e outros custos de aquisição), que depende de como cada uma classifica o custo.</td><td>SES (Ses_seguros); divisão: FIP, quadro 8</td><td>–</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas (sinistro ocorrido − sinistro avisado), cada uma ÷ a soma das quatro. Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
         </table></div>
         <p>Na SUSEP, RC Profissional (ramo 0378) reúne os produtos E&amp;O e RCPM, que a Akad acompanha separados internamente.</p>
       </details>`;
