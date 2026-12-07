@@ -146,13 +146,23 @@
     }).join(" ");
   }
 
+  // Nome oficial do ramo como a SUSEP publica. Nos grupos 09 (Pessoas Coletivo) e 13 (Pessoas Individual) a SUSEP
+  // usa o mesmo nome para ramos diferentes (ex.: Acidentes Pessoais); aí o nome do grupo oficial entra entre parênteses.
+  const GRUPO_PESSOAS = { "09": "Pessoas Coletivo", "13": "Pessoas Individual" };
+  function nomeOficial(cod, nome, repetidos) {
+    const g = GRUPO_PESSOAS[String(cod).slice(0, 2)];
+    return g && repetidos && repetidos.has(nome) ? `${nome} (${g})` : nome;
+  }
+  const nomesRepetidos = (nomes) => { const c = new Map(); for (const n of nomes) c.set(n, (c.get(n) || 0) + 1); return new Set([...c].filter(([, v]) => v > 1).map(([n]) => n)); };
   /* ---------- Índices ---------- */
   function montarIndices() {
     const nR = D.ramos.length;
     const porRamo = Array.from({ length: nR }, () => []);
     for (const r of D.seg) porRamo[r[2]].push(r);
     const ramoIdx = Object.fromEntries(D.ramos.map((r, i) => [r[0], i]));
-    const linhas = D.linhas.map((l) => ({ ...l, idx: l.ramos.map((c) => ramoIdx[c]).filter((x) => x != null) }));
+    // nome do ramo: o oficial da SUSEP (Ses_ramos); o nome curto antigo fica só para abrir links antigos
+    const rep = nomesRepetidos(D.ramos.map((r) => r[1]));
+    const linhas = D.linhas.map((l) => ({ ...l, nomeAntigo: l.nome, nome: l.ramos.length === 1 && ramoIdx[l.ramos[0]] != null ? nomeOficial(l.ramos[0], D.ramos[ramoIdx[l.ramos[0]]][1], rep) : l.nome, idx: l.ramos.map((c) => ramoIdx[c]).filter((x) => x != null) }));
     const linhaPorId = Object.fromEntries(linhas.map((l) => [l.id, l]));
     const akadCi = D.cias.findIndex((c) => c[0] === AKAD);
     const ufaPorRamo = Array.from({ length: nR }, () => []);
@@ -682,7 +692,7 @@
     cresc: "Crescimento: quanto o GWP da Akad subiu ou caiu contra os mesmos meses do ano anterior. Olha só para a Akad, sem comparar com o mercado.",
     pos: "Posição: lugar da Akad no ranking de GWP entre as seguradoras com prêmio positivo no ramo e no período. \"de N\" é o número dessas seguradoras.",
     mov: "Movimento: quantas posições a Akad subiu (▲) ou caiu (▼) no ranking em relação ao mesmo período do ano anterior.",
-    sin: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, no mesmo período. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Fonte:** SUSEP (SES).\n\nQuanto menor, melhor.",
+    sin: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, no mesmo período. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais os serviços de assistência e a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Fonte:** SUSEP (SES).\n\nQuanto menor, melhor.",
     lider: "Ramos em que a Akad tem o maior GWP no período.",
     ref: "A seguradora com o maior GWP no ramo no período. Quando é a Akad, passe o mouse no nome para ver quem vem em 2º.",
     vsMerc: "Compara o crescimento do prêmio da Akad com o do mercado. Quando a Akad cresce mais que o mercado, o market share sobe; quando cresce menos, ele cai.",
@@ -692,7 +702,7 @@
     cnSeg: "Quantas seguradoras tiveram prêmio no período em pelo menos um dos ramos acompanhados.",
     cnTop5: "Market share somado das 5 maiores seguradoras no GWP dos ramos acompanhados, no período do filtro. Mostra o quanto o mercado está concentrado.",
     ufVendas: "Prêmio direto da Akad no estado, somando os ramos e os meses escolhidos nos filtros. A seta compara com o mesmo período do ano anterior. Por estado a SUSEP publica só o prêmio direto, por isso o número pode ser diferente do GWP das outras telas.",
-    sinRamo: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, no ramo e no período do filtro. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Ao lado:** a diferença, em p.p., contra a sinistralidade do mercado no mesmo ramo e período. Vermelho quando a Akad está acima do mercado.\n• **Fonte:** SUSEP (SES).\n\nQuanto menor, melhor.",
+    sinRamo: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, no ramo e no período do filtro. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais os serviços de assistência e a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Ao lado:** a diferença, em p.p., contra a sinistralidade do mercado no mesmo ramo e período. Vermelho quando a Akad está acima do mercado.\n• **Fonte:** SUSEP (SES).\n\nQuanto menor, melhor.",
     tShare: "**Market share** é a fatia do mercado que é da Akad, considerando o GWP de todas as seguradoras.[[GWP da Akad no ramo ÷ GWP de todas as seguradoras no ramo]]• Período: o escolhido no filtro.\n• Ao lado: quanto o market share subiu ou caiu, em p.p., contra o mesmo período do ano anterior.",
     tPP: "Quanto a fatia da Akad mudou contra os mesmos meses do ano anterior, em pontos percentuais. Ex.: de 10% para 12% = +2 p.p.",
     tRank: "Lugar da Akad no ranking de GWP do ramo. \"de N\" é quantas seguradoras venderam no ramo no período.",
@@ -709,29 +719,28 @@
     ufConc: "Quanto das vendas da Akad (prêmio direto) está concentrado em cada estado. Os 5 maiores:",
     ufCresc: "Estados em que as vendas da Akad foram maiores que nos mesmos meses do ano anterior:",
     ufShareMapa: "**Market share** é a fatia do mercado do estado que é da Akad, considerando o prêmio direto de todas as seguradoras.[[Prêmio direto da Akad no estado ÷ prêmio direto de todas as seguradoras no estado]]• Soma os ramos e os meses escolhidos nos filtros.\n• Por estado, a SUSEP publica só o prêmio direto, por isso o número pode ser diferente do market share por GWP das outras telas.\n• No mapa, quanto mais escuro o estado, maior o market share.",
-    ufMelhor: "O estado em que a Akad tem o maior market share, ou seja, a maior fatia do mercado do estado. Considera só estados com pelo menos 0,5% do mercado dos ramos.",
+    ufMelhor: "O estado em que a Akad tem o maior market share, ou seja, a maior fatia do mercado do estado. Considera só estados com pelo menos 0,5% do mercado dos ramos, um critério do painel.",
     ufVs: "Market share da Akad no estado dividido pela média dela no país. 2,0x = o dobro da média; abaixo de 1,0x = mais fraca que a média.",
     ufPos: "Lugar da Akad entre as seguradoras com prêmio no estado, nos ramos selecionados. A SUSEP publica esse ranking por estado só em base anual.",
     trBcg: "Matriz de posicionamento, inspirada na matriz BCG e adaptada ao ranking da Akad. Cada ramo é classificado por dois critérios objetivos. Linha vertical, limite do Top 5: à esquerda dela, a Akad está entre as 5 maiores seguradoras do ramo. Linha horizontal, crescimento médio do mercado: quanto o prêmio do conjunto dos ramos acompanhados cresceu nos últimos 12 meses contra os 12 meses anteriores; acima dela, o mercado do ramo cresce mais que a média. Usamos o Top 5, e não só a liderança, porque os ramos da Akad são fragmentados, com 20 a 60 seguradoras. A posição e o tamanho da bolha seguem o período escolhido no filtro.",
-    ccTipos: "**Market share:** a fatia do mercado que é da seguradora, considerando o GWP de todas as seguradoras nos ramos acompanhados. Mesma conta da Akad: GWP dela nesses ramos ÷ GWP de todas as seguradoras nesses ramos, no período escolhido.\n**Variação:** diferença desse market share contra o mesmo período do ano anterior, em p.p.\n**Confronto direto:** aparecem no top 5 junto com a Akad em mais ramos.\n**Em expansão:** maiores ganhos de market share.\n**Perfil parecido:** seguradoras com a carteira dividida entre os ramos de forma parecida com a da Akad. A conta compara quanto cada ramo pesa no GWP de cada uma (semelhança de 0 a 1; entram as de 0,45 ou mais, da mais parecida para a menos). Só entram seguradoras com pelo menos R$ 5 mi de GWP por mês no período, somando os ramos acompanhados, e que não aparecem em Confronto direto.",
+    ccTipos: "**Market share:** a fatia do mercado que é da seguradora, considerando o GWP de todas as seguradoras nos ramos acompanhados. Mesma conta da Akad: GWP dela nesses ramos ÷ GWP de todas as seguradoras nesses ramos, no período escolhido.\n**Variação:** diferença desse market share contra o mesmo período do ano anterior, em p.p.\n**Confronto direto:** aparecem no top 5 junto com a Akad em mais ramos.\n**Em expansão:** maiores ganhos de market share.\n**Perfil parecido:** seguradoras com a carteira dividida entre os ramos de forma parecida com a da Akad. A conta compara quanto cada ramo pesa no GWP de cada uma (semelhança de 0 a 1; entram as de 0,45 ou mais, da mais parecida para a menos). Só entram seguradoras com pelo menos R$ 5 mi de GWP por mês no período, somando os ramos acompanhados, e que não aparecem em Confronto direto.\n\n**Critérios do painel, não da SUSEP:** os cortes de Confronto direto, Em expansão e Perfil parecido foram definidos por nós. Confronto direto e Em expansão só consideram seguradoras com pelo menos 0,8% de market share nos ramos acompanhados (0,5% quando o filtro tem um ramo só), e Em expansão pede ganho maior que 0,05 p.p.",
     ccTop5: "Em quantos dos ramos acompanhados a Akad está entre as 5 maiores seguradoras por GWP no período do filtro. Cada quadrado é um desses ramos, com a posição da Akad, em ordem de peso na carteira. Passe o mouse para ver os detalhes.",
     ccPerdeu: "Ramos em que o market share da Akad caiu mais de 0,05 p.p. no período do filtro contra o mesmo período do ano anterior. A porcentagem soma o peso desses ramos no GWP da Akad, para mostrar se a perda está nos ramos que mais importam.",
     ccGanho: "Diferença do market share da Akad em cada ramo no período do filtro contra o mesmo período do ano anterior, em pontos percentuais (p.p.). Peso na carteira: quanto o ramo representa do GWP da Akad. Maior ganho de market share: a seguradora que mais aumentou o market share no ramo.",
     mkRank: "Todas as seguradoras com prêmio nos ramos que a Akad acompanha, do maior para o menor GWP. Market share sobre o GWP de todas as seguradoras nesses ramos, crescimento do GWP contra o mesmo período do ano anterior, sinistralidade (sinistro ocorrido ÷ prêmio ganho, a conta da SUSEP), em quantos dos ramos acompanhados a seguradora tem prêmio e quanto esses ramos pesam no GWP total dela.",
     ccFicha: "Os ramos em que a seguradora tem prêmio no período, do maior para o menor GWP. O filtro mostra todos ou só os que a Akad também acompanha. Posição e variação no ranking do ramo, market share e variação em p.p., crescimento do GWP, sinistralidade (sinistro ocorrido ÷ prêmio ganho, a conta da SUSEP, com a do mercado no ramo ao lado), despesa comercial (despesa ÷ prêmio ganho, o índice que a SUSEP usa, com a do mercado ao lado) e a posição da Akad no mesmo ramo.",
-    ccRes: "Parte do GWP repassada a resseguradoras (prêmio de resseguro cedido ÷ GWP). Quanto maior, mais a seguradora depende de resseguro para aceitar o risco.",
     trCresc: "Quanto o mercado do ramo cresceu nos últimos 12 meses até o fim do período escolhido, contra os 12 meses anteriores. É o crescimento usado para posicionar o ramo na matriz.",
-    sinTri: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, somando os meses de cada grupo (mês, bimestre ou trimestre) dentro do período do filtro. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Fonte:** SUSEP (SES).\n\nA linha contínua é o período do filtro e a tracejada, o mesmo período do ano anterior. A linha de 100% marca o ponto em que os sinistros igualam o prêmio. Mês a mês o índice oscila mais: em ramos pequenos um sinistro grande mexe muito no número, e quando as reservas caem o índice pode até ficar negativo.",
+    sinTri: "**Sinistralidade** = sinistro ocorrido ÷ prêmio ganho, somando os meses de cada grupo (mês, bimestre ou trimestre) dentro do período do filtro. É a mesma conta que a SUSEP publica.\n• **Sinistro ocorrido:** sinistros avisados no período (indenizações + despesas com sinistros − salvados e ressarcidos) mais os serviços de assistência e a variação das reservas de sinistros, como o IBNR. Líquido de cosseguro, sem descontar resseguro.\n• **Prêmio ganho:** parte do prêmio que corresponde ao período já decorrido das apólices, líquido de cosseguro.\n• **Fonte:** SUSEP (SES).\n\nA linha contínua é o período do filtro e a tracejada, o mesmo período do ano anterior. A linha de 100% marca o ponto em que os sinistros igualam o prêmio. Mês a mês o índice oscila mais: em ramos pequenos um sinistro grande mexe muito no número, e quando as reservas caem o índice pode até ficar negativo.",
     trRel: "GWP da Akad dividido pelo GWP do maior concorrente no ramo. 1x = mesmo tamanho; acima de 1x, a Akad lidera; 0,25x = a Akad tem um quarto do tamanho do maior concorrente.",
     shareTot: "**Market share** é a fatia do mercado que é da Akad, considerando o GWP de todas as seguradoras.[[GWP da Akad nos ramos em que atua ÷ GWP de todas as seguradoras nesses ramos]]• Período: o escolhido no filtro.",
-    sinOco: "**Sinistro ocorrido**\nCusto dos sinistros do período, como a SUSEP publica.[[Indenizações + despesas com sinistros − salvados e ressarcimentos + variação das reservas de sinistros]]• Só a parte da Akad (líquido de cosseguro)\n• Sem desconto do que o resseguro devolve\n• Inclui o aumento das reservas, como o IBNR (sinistros que já aconteceram e ainda não foram avisados). Quando as reservas são liberadas, o valor cai.",
-    sinRess: "**Recuperado do resseguro** = o que o resseguro devolveu sobre os sinistros avisados ÷ sinistro ocorrido da Akad, no mesmo período.\n• Não entra na sinistralidade, que é calculada antes do resseguro.\n• Não inclui a parte do resseguro ligada às reservas, como o IBNR.\n• **Fonte:** SUSEP (FIP, quadro 6, e SES).",
+    sinOco: "**Sinistro ocorrido**\nCusto dos sinistros do período, como a SUSEP publica.[[Indenizações + despesas com sinistros − salvados e ressarcimentos + serviços de assistência + variação das reservas de sinistros]]• Só a parte da Akad (líquido de cosseguro)\n• Sem desconto do que o resseguro devolve\n• Inclui o aumento das reservas, como o IBNR (sinistros que já aconteceram e ainda não foram avisados). Quando as reservas são liberadas, o valor cai.",
+    sinRess: "**Recuperado do resseguro** = o que o resseguro devolveu sobre os sinistros avisados ÷ sinistro ocorrido da Akad, no mesmo período.\n• Não entra na sinistralidade, que é calculada antes do resseguro.\n• Não inclui a parte do resseguro ligada às reservas, como o IBNR.\n• **Fonte:** SUSEP (FIP, quadro 6, e SES).\n• **Conta do painel:** receitas com resseguros (FIP, campo 12216) menos a variação dos ativos de resseguro de IBNR, PDR e IBNER (campos 12226 a 12228).",
     sinComp: "Como o sinistro se divide entre indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas. As quatro somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\nEm todos os ramos, a composição do mercado (ou da seguradora escolhida) é calculada ramo a ramo e ponderada pelo peso de cada ramo no sinistro da Akad. Assim a comparação usa a mesma mistura de ramos da Akad.\n\nSeguradoras que não entregam o quadro 6 do FIP à SUSEP ficam fora da composição.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
     sinCompRamo: "Como o sinistro do ramo se divide entre indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas. As quatro somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
-    sinAdm: "**Indenização administrativa:** valor das indenizações de sinistros avisados que correm pela via administrativa, sem processo na Justiça.",
-    sinJud: "**Indenização judicial:** valor das indenizações de sinistros avisados que estão em discussão na Justiça.",
-    sinDesp: "**Despesas com sinistros:** gastos para regular os sinistros além da indenização, como perícia, vistoria, honorários e custas.",
-    sinRes: "**Variação de reservas:** diferença entre o sinistro ocorrido e o sinistro avisado (indenizações + despesas − salvados). Mostra quanto a seguradora aumentou as reservas de sinistros no período, como o IBNR (sinistros que já aconteceram e ainda não foram avisados) e o ajuste dos sinistros já avisados. Quando é negativa, as reservas foram liberadas.",
+    sinAdm: "**Indenização administrativa:** campo \"Indenizações Administrativas Avisadas\" do FIP (quadro 6): indenizações de sinistros avisados pagas pela via administrativa.",
+    sinJud: "**Indenização judicial:** campo \"Indenizações Judiciais Avisadas\" do FIP (quadro 6): indenizações de sinistros avisados em via judicial.",
+    sinDesp: "**Despesas com sinistros:** campo \"Despesas Avisadas\" do FIP (quadro 6), administrativas e judiciais. São os gastos com o sinistro além da indenização.",
+    sinRes: "**Variação de reservas:** diferença entre o sinistro ocorrido (SES) e o sinistro avisado (indenizações + despesas − salvados, do FIP). A SUSEP não publica esse número pronto: a conta é do painel. É principalmente a variação das reservas de sinistros, como o IBNR (sinistros que já aconteceram e ainda não foram avisados), mas também inclui os serviços de assistência, que entram no sinistro ocorrido. Quando é negativa, as reservas foram liberadas.",
     sinSalv: "**Salvados e ressarcimentos:** o que a seguradora recupera depois de indenizar, como a venda de bens salvados ou o valor cobrado de quem causou o dano. Reduzem o sinistro.\nO percentual é sobre o sinistro antes dessa recuperação.",
   };
   const ajuda = (k, rot) => `<button type="button" class="ajuda" data-ajuda="${k}" aria-label="O que é ${esc(rot)}?">?</button>`;
@@ -1201,7 +1210,7 @@
     return IDX.linhaPorId[sel].idx;
   }
   // nome completo de alguns ramos, usado só no filtro e no título do detalhe (na SUSEP o ramo junta produtos que a Akad separa)
-  const NOME_COMPLETO = { rcpro: "RC Profissional (E&O + RCPM)" };
+  const NOME_COMPLETO = { rcpro: "R.C. Profissional (E&O + RCPM)" };
   const nomeTitulo = (sel) => NOME_COMPLETO[sel] || nomeSel(sel);
   function nomeSel(sel) {
     if (sel === "todas") return `Todos os ${IDX.linhas.length} ramos acompanhados`;
@@ -1233,9 +1242,11 @@
   const TOP_N = 5;
   const POS_Q = { est: [0, 0], int: [1, 0], vac: [0, 1], aba: [1, 1] };
   const miniQ = (k) => `<svg width="25" height="25" viewBox="0 0 25 25" aria-hidden="true">${Object.entries(POS_Q).map(([kk, [x, y]]) => `<rect x="${1 + x * 12}" y="${1 + y * 12}" width="11" height="11" rx="2" fill="${kk === k ? QUAD[k].cor : "var(--line)"}"/>`).join("")}</svg>`;
-  const rotCurto = (n) => n.replace("RC Executivos (D&O)", "D&O").replace("Riscos Nomeados e Operacionais", "RNO")
+  // rótulos curtos só para a matriz (abreviam o nome oficial)
+  const rotCurto = (n) => n.replace("R.C. Administradores e Diretores (D&O)", "D&O").replace("Riscos Nomeados e Operacionais", "RNO")
     .replace("Transporte Internacional", "Transp. Internacional").replace("Transporte Nacional", "Transp. Nacional")
-    .replace("Garantia Setor ", "Garantia ").replace("Prestamista Individual", "Prestamista Ind.").replace("Prestamista Coletivo", "Prestamista Col.");
+    .replace("Garantia Segurado - Setor ", "Garantia ").replace("Prestamista (individual)", "Prestamista Ind.").replace("Prestamista (coletivo)", "Prestamista Col.")
+    .replace(" (Pessoas Coletivo)", " Col.").replace(" (Pessoas Individual)", " Ind.");
   const fmtX = (v) => (v >= 10 || Number.isInteger(v) ? nf0.format(v) : v >= 1 ? nf1.format(v) : v >= 0.1 ? v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : v >= 0.01 ? v.toLocaleString("pt-BR", { maximumFractionDigits: 3 }) : "< 0,01") + "x";
 
   function renderCatalogo(el, P) {
@@ -1282,7 +1293,7 @@
 
 
     const cMedTxtL = cMed != null ? (cMed >= 0 ? "+" : "−") + nf1.format(Math.abs(cMed)) + "%" : "–";
-    AJUDA.trLer = `**Como ler a matriz**\n• **Eixo horizontal:** posição da Akad no ranking de cada ramo. Quanto mais à esquerda, melhor a posição.\n• **Eixo vertical:** crescimento do mercado nos últimos 12 meses${per12 ? ` (${per12})` : ""}.\n• **Tamanho das bolhas:** GWP da Akad em ${per}.\n• **Linha vertical:** limite do Top ${TOP_N}.\n• **Linha horizontal:** crescimento médio do mercado (${cMedTxtL}).\n• Clicar em uma bolha abre os detalhes do ramo.\n\nA matriz é inspirada na matriz BCG, adaptada para usar o ranking da Akad. Os quadrantes mostram posição relativa e ritmo de crescimento. Não representam, isoladamente, rentabilidade, atratividade ou recomendação de investimento.`;
+    AJUDA.trLer = `**Como ler a matriz**\n• **Eixo horizontal:** posição da Akad no ranking de cada ramo. Quanto mais à esquerda, melhor a posição.\n• **Eixo vertical:** crescimento do mercado nos últimos 12 meses${per12 ? ` (${per12})` : ""}.\n• **Tamanho das bolhas:** GWP da Akad em ${per}.\n• **Linha vertical:** limite do Top ${TOP_N}.\n• **Linha horizontal:** crescimento médio do mercado (${cMedTxtL}).\n• Clicar em uma bolha abre os detalhes do ramo.\n\nA matriz é inspirada na matriz BCG, adaptada para usar o ranking da Akad. Os quadrantes mostram posição relativa e ritmo de crescimento. Não representam, isoladamente, rentabilidade, atratividade ou recomendação de investimento.\n\n**Critério do painel, não da SUSEP:** o corte no Top ${TOP_N}, a linha de crescimento médio e os nomes dos quadrantes foram definidos por nós.`;
     el.innerHTML = `
       <div class="cab-aba">
         <div>
@@ -1692,7 +1703,7 @@
   const rkDe = (m) => [...m.entries()].filter(([, x]) => x[0] > 0).sort((p, q) => q[1][0] - p[1][0]).map(([k]) => k);
   const nomeC = (k) => (k === AKAD ? "Akad" : nomeCurtoCia(nomeEnt(k)));
 
-  const ABREV_RAMO = { rcpro: "RC Prof.", do: "D&O", rcg: "RC Geral", emp: "Empresarial", rno: "Riscos Nom.", equip: "Equipam.", eng: "Engenharia", transpnac: "Transp. Nac.", transpint: "Transp. Int.", garpub: "Gar. Pública", garpriv: "Gar. Privada", fianca: "Fiança", prestcol: "Prest. Col.", prestind: "Prest. Ind." };
+  const ABREV_RAMO = { rcpro: "RC Prof.", do: "D&O", rcg: "RC Geral", emp: "Comp. Empresarial", rno: "Riscos Nom.", equip: "Riscos Div.", eng: "R. Engenharia", transpnac: "Transp. Nac.", transpint: "Transp. Int.", cyber: "Comp. Riscos Cibern.", rcamb: "RC Amb.", rcfv: "RCFV", rcfa: "RCF Aeronaves", reta: "RETA", vidarural: "Vida Prod. Rural", rctrvi: "RCTR-VI-C", rctfc: "RCTF-C", rcac: "RCA-C", rctac: "RCTA-C", agro: "Benf. Agropecuários", doencas: "Doenças Graves", garpub: "Gar. Pública", garpriv: "Gar. Privada", fianca: "Fiança", prestcol: "Prest. Col.", prestind: "Prest. Ind." };
   function renderConc() {
     ligarAjuda();
     const P = periodo();
@@ -2003,7 +2014,7 @@
 
   /* ---------- Página do concorrente (todos os ramos) ---------- */
   // Nomes amigáveis dos ramos que a Akad não acompanha (os da Akad usam o nome do painel)
-  const NOMES_RAMO_OUT = { "0531": "Automóvel (casco)", "0553": "RC Facultativa de Veículos", "0542": "Assistência e outras coberturas de auto", "0114": "Residencial", "0116": "Condomínio", "0993": "Vida em Grupo", "1734": "Riscos de Petróleo", "0982": "Acidentes Pessoais (coletivo)", "1061": "Habitacional: prestamista", "1391": "Vida (individual)", "0327": "Riscos Cibernéticos", "0520": "Acidentes Pessoais de Passageiros", "1130": "Benfeitorias e Produtos Agropecuários", "1417": "Operadores Portuários", "1601": "Microsseguros de Pessoas", "1065": "Habitacional: demais coberturas", "1381": "Acidentes Pessoais (individual)", "1162": "Penhor Rural", "1369": "Viagem", "1384": "Doenças Graves (individual)", "0112": "Assistência (bens em geral)", "0990": "Eventos Aleatórios (coletivo)", "0313": "RC Riscos Ambientais", "0929": "Funeral (coletivo)", "0173": "Global de Bancos", "1433": "Marítimos (cascos)", "1390": "Eventos Aleatórios (individual)", "1329": "Funeral (individual)", "0987": "Desemprego e Perda de Renda", "1537": "RC Hangar", "1602": "Microsseguros de Danos", "1111": "Agrícola", "0525": "Carta Verde", "0628": "RCTR-P Municipal e Intermunicipal", "1597": "RETA (transporte aéreo)", "0658": "RC do Operador de Transporte Multimodal", "0141": "Lucros Cessantes", "1535": "Aeronáuticos (cascos)", "0980": "Educacional", "0984": "Doenças Graves (coletivo)", "0195": "Garantia Estendida", "1528": "RC Facultativa de Aeronaves" };
+  // nomes dos ramos fora da lista: o oficial da SUSEP (ver nomeOficial)
   const CC_LIMITE = 15;
   // Nome do ramo como a SUSEP publica ("0111 - INCÊNDIO TRADICIONAL(RUN OFF)"): tira o código e ajusta as maiúsculas
   function nomeRamoSusep(t) {
@@ -2100,6 +2111,7 @@
     // uma linha por ramo em que a seguradora tem prêmio no período
     const todas = [];
     let Gp = { todos: 0, akad: 0 };
+    const repCC = nomesRepetidos(CC.ramos.map(([, n]) => nomeRamoSusep(n)));
     CC.ramos.forEach(([cod, nomeS], ri) => {
       const x = c[ri].get(ki), xp = p[ri].get(ki);
       const gp = Math.max(0, (xp || [0])[0]);
@@ -2113,7 +2125,7 @@
       const sh = tc > 0 ? (x[0] / tc) * 100 : null;
       const shp = tp > 0 ? (gp / tp) * 100 : null;
       const l = linhaDe.get(cod);
-      todas.push({ ri, cod, ac, l, nome: l ? l.nome : (NOMES_RAMO_OUT[cod] || nomeRamoSusep(nomeS)), mi: ti, mg: tc, mgn: tgn, g: x[0], gp, ganho: x[1], inc: x[2], desp: x[3],
+      todas.push({ ri, cod, ac, l, nome: l ? l.nome : nomeOficial(cod, nomeRamoSusep(nomeS), repCC), mi: ti, mg: tc, mgn: tgn, g: x[0], gp, ganho: x[1], inc: x[2], desp: x[3],
         pos: rk.indexOf(ki) + 1, posP: temP ? rkp.indexOf(ki) + 1 : 0, sh, dsh: temP && sh != null && shp != null && tp > 0 ? sh - shp : null,
         cr: temP ? cresc(x[0], gp) : null, sin: x[1] > 0 ? (x[2] / x[1]) * 100 : null, msin: tgn > 0 ? (ti / tgn) * 100 : null, // sinistro ocorrido ÷ prêmio ganho
         dsp: x[1] > 0 ? (x[3] / x[1]) * 100 : null, mdsp: tgn > 0 ? (tdc / tgn) * 100 : null, // despesa comercial ÷ prêmio ganho (IDC da SUSEP)
@@ -2579,7 +2591,7 @@
     const melhorPior = `
       <section class="card sec" aria-labelledby="h-sn-mp">
         <h2 id="h-sn-mp" class="sec-tit">Onde estamos melhor e pior que o mercado</h2>
-        <p class="sec-sub">Ramos com pelo menos 1% da carteira da Akad.${nomesFora.length ? ` Ficam de fora os ramos em que a Akad é quase todo o mercado, como ${nomesFora.length === 1 ? nomesFora[0] : nomesFora.slice(0, -1).join(", ") + " e " + nomesFora[nomesFora.length - 1]}.` : ""}</p>
+        <p class="sec-sub">Critério do painel: ramos com pelo menos 1% da carteira da Akad.${nomesFora.length ? ` Ficam de fora os ramos em que a Akad é quase todo o mercado, como ${nomesFora.length === 1 ? nomesFora[0] : nomesFora.slice(0, -1).join(", ") + " e " + nomesFora[nomesFora.length - 1]}.` : ""}</p>
         <p class="sn-leg"><span><i class="ak"></i>Akad</span><span><i class="mc"></i>Mercado</span></p>
         <div class="sn-mp">
           <div><h3 class="sn-mp-tit"><span class="sn-ico ruim" aria-hidden="true">▲</span>Sinistralidade acima do mercado</h3>
@@ -2773,7 +2785,7 @@
   function ramoDoLink(v) {
     if (!v) return null;
     if (v === "todas" || IDX.linhaPorId[v]) return v;
-    const l = IDX.linhas.find((x) => slug(x.nome) === v);
+    const l = IDX.linhas.find((x) => slug(x.nome) === v || slug(x.nomeAntigo || "") === v);
     if (l) return l.id;
     const r = v.startsWith("ramo-") ? v.slice(5) : v.startsWith("r:") ? v.slice(2) : null;
     if (r && IDX.ramoIdx[r] != null) return "r:" + r;
@@ -3259,9 +3271,9 @@
         <summary>Como calculamos cada indicador</summary>
         <div class="tab-wrap"><table>
           <thead><tr><th>Indicador</th><th>Conta</th><th>Base da SUSEP</th><th>O que fica de fora</th></tr></thead>
-          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, líquido de cosseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + variação das reservas de sinistros, como o IBNR. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização (comissão de corretagem, agenciamento e outros custos de aquisição) ÷ prêmio ganho, o índice de custo de aquisição que a SUSEP usa (IDC). Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho. A SUSEP não publica a comissão separada. Ao passar o mouse na despesa, aparece a divisão que a seguradora lançou no FIP, com os nomes da SUSEP: custos de aquisição de vigência do risco e outros. Essa divisão depende de como cada uma classifica o custo.</td><td>SES (Ses_seguros); divisão: FIP, quadro 8</td><td>–</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas (sinistro ocorrido − sinistro avisado), cada uma ÷ a soma das quatro. Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
+          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, como define o glossário do SES: prêmio direto + cosseguro aceito − cosseguro cedido (mais riscos vigentes não emitidos e retrocessões aceitas), bruto de resseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + serviços de assistência + variação das reservas de sinistros, como o IBNR, como define o glossário do SES. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização (comissão de corretagem, agenciamento e outros custos de aquisição) ÷ prêmio ganho, o índice de custo de aquisição que a SUSEP usa (IDC). Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho. A SUSEP não publica a comissão separada. Ao passar o mouse na despesa, aparece a divisão que a seguradora lançou no FIP, com os nomes da SUSEP: custos de aquisição de vigência do risco e outros. Essa divisão depende de como cada uma classifica o custo.</td><td>SES (Ses_seguros); divisão: FIP, quadro 8</td><td>–</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas (sinistro ocorrido − sinistro avisado), cada uma ÷ a soma das quatro. Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
         </table></div>
-        <p>Na SUSEP, RC Profissional (ramo 0378) reúne os produtos E&amp;O e RCPM, que a Akad acompanha separados internamente.</p>
+        <p>Na SUSEP, R.C. Profissional (ramo 0378) reúne os produtos E&amp;O e RCPM, que a Akad acompanha separados internamente.</p>
       </details>`;
   }
 
