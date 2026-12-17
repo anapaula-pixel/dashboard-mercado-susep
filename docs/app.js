@@ -735,12 +735,13 @@
     shareTot: "**Market share** é a fatia do mercado que é da Akad, considerando o GWP de todas as seguradoras.[[GWP da Akad nos ramos em que atua ÷ GWP de todas as seguradoras nesses ramos]]• Período: o escolhido no filtro.",
     sinOco: "**Sinistro ocorrido**\nCusto dos sinistros do período, como a SUSEP publica.[[Indenizações + despesas com sinistros − salvados e ressarcimentos + serviços de assistência + variação das reservas de sinistros]]• Só a parte da Akad (líquido de cosseguro)\n• Sem desconto do que o resseguro devolve\n• Inclui o aumento das reservas, como o IBNR (sinistros que já aconteceram e ainda não foram avisados). Quando as reservas são liberadas, o valor cai.",
     sinRess: "**Recuperado do resseguro** = o que o resseguro devolveu sobre os sinistros avisados ÷ sinistro ocorrido da Akad, no mesmo período.\n• Não entra na sinistralidade, que é calculada antes do resseguro.\n• Não inclui a parte do resseguro ligada às reservas, como o IBNR.\n• **Fonte:** SUSEP (FIP, quadro 6, e SES).\n• **Conta do painel:** receitas com resseguros (FIP, campo 12216) menos a variação dos ativos de resseguro de IBNR, PDR e IBNER (campos 12226 a 12228).",
-    sinComp: "Como o sinistro se divide entre indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas. As quatro somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\nEm todos os ramos, a composição do mercado (ou da seguradora escolhida) é calculada ramo a ramo e ponderada pelo peso de cada ramo no sinistro da Akad. Assim a comparação usa a mesma mistura de ramos da Akad.\n\nSeguradoras que não entregam o quadro 6 do FIP à SUSEP ficam fora da composição.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
-    sinCompRamo: "Como o sinistro do ramo se divide entre indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas. As quatro somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
+    sinComp: "Como o sinistro se divide entre indenização administrativa, indenização judicial, despesas com sinistros, variação de reservas e serviços de assistência. As cinco somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\nEm todos os ramos, a composição do mercado (ou da seguradora escolhida) é calculada ramo a ramo e ponderada pelo peso de cada ramo no sinistro da Akad. Assim a comparação usa a mesma mistura de ramos da Akad.\n\nSeguradoras que não entregam o quadro 6 do FIP à SUSEP ficam fora da composição.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
+    sinCompRamo: "Como o sinistro do ramo se divide entre indenização administrativa, indenização judicial, despesas com sinistros, variação de reservas e serviços de assistência. As cinco somam 100%. Salvados e ressarcimentos aparecem à parte, porque reduzem o sinistro. Quando as reservas caem, a liberação também aparece à parte.\n\n**Fonte:** SUSEP (FIP, quadro 6, e SES).",
     sinAdm: "**Indenização administrativa:** campo \"Indenizações Administrativas Avisadas\" do FIP (quadro 6): indenizações de sinistros avisados pagas pela via administrativa.",
     sinJud: "**Indenização judicial:** campo \"Indenizações Judiciais Avisadas\" do FIP (quadro 6): indenizações de sinistros avisados em via judicial.",
     sinDesp: "**Despesas com sinistros:** campo \"Despesas Avisadas\" do FIP (quadro 6), administrativas e judiciais. São os gastos com o sinistro além da indenização.",
-    sinRes: "**Variação de reservas:** diferença entre o sinistro ocorrido (SES) e o sinistro avisado (indenizações + despesas − salvados, do FIP). A SUSEP não publica esse número pronto: a conta é do painel. É principalmente a variação das reservas de sinistros, como o IBNR (sinistros que já aconteceram e ainda não foram avisados), mas também inclui os serviços de assistência, que entram no sinistro ocorrido. Quando é negativa, as reservas foram liberadas.",
+    sinRes: "**Variação de reservas:** o que sobra do sinistro ocorrido (SES) depois do sinistro avisado (indenizações + despesas − salvados) e dos serviços de assistência, do FIP. Na prática, são os campos de variação das reservas do FIP (quadro 6): IBNR, PDR (parcela IBNR), IBNER e ajuste de salvados da PSL. Em parte das seguradoras sobra uma diferença pequena (no teste, 0,8% do sinistro do mercado), que também fica aqui. Quando é negativa, as reservas foram liberadas.",
+    sinAssist: "**Serviços de assistência:** campo \"Serviços de Assistência\" do FIP (quadro 6). Entra no sinistro ocorrido, como define o glossário do SES.",
     sinSalv: "**Salvados e ressarcimentos:** o que a seguradora recupera depois de indenizar, como a venda de bens salvados ou o valor cobrado de quem causou o dano. Reduzem o sinistro.\nO percentual é sobre o sinistro antes dessa recuperação.",
   };
   const ajuda = (k, rot) => `<button type="button" class="ajuda" data-ajuda="${k}" aria-label="O que é ${esc(rot)}?">?</button>`;
@@ -2459,9 +2460,10 @@
     { nome: "Indenização judicial", cor: "#E5A91A", tx: "#2B2000", aj: "sinJud" },
     { nome: "Despesas com sinistros", curto: "Despesas", cor: "#8FB0DA", tx: "#12233D", aj: "sinDesp" },
     { nome: "Variação de reservas", curto: "Reservas", cor: "#B9BEC6", tx: "#1E2229", aj: "sinRes" },
+    { nome: "Serviços de assistência", curto: "Assistência", cor: "#6FB8A6", tx: "#0E2A24", aj: "sinAssist" },
   ];
   // posição de cada parte da composição no registro de baseSin (indenização adm., judicial, despesas, variação de reservas)
-  const COMP_IDX = [2, 3, 4, 8];
+  const COMP_IDX = [2, 3, 4, 8, 9];
   // Soma por ramo e por seguradora no intervalo:
   // [GWP, sinistro ocorrido, ind. administrativa, ind. judicial, despesas, salvados, recuperação de resseguro,
   //  prêmio ganho, variação de reservas]
@@ -2478,9 +2480,13 @@
         if (r[0] < a || r[0] > b) continue;
         const k = IDX.chave[r[1]];
         let x = m.get(k);
-        if (!x) { x = [0, 0, 0, 0, 0, 0, 0, 0, 0]; m.set(k, x); }
+        if (!x) { x = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; m.set(k, x); }
         x[0] += r[3]; x[1] += r[5]; x[7] += r[4];
-        if (r[11] != null) { x[2] += r[12] || 0; x[3] += r[13] || 0; x[4] += r[14] || 0; x[5] += r[15] || 0; x[8] += r[5] - r[11]; }
+        if (r[11] != null) { x[2] += r[12] || 0; x[3] += r[13] || 0; x[4] += r[14] || 0; x[5] += r[15] || 0;
+          // serviços de assistência: campo oficial do FIP (12215); a variação de reservas é o resto do sinistro ocorrido
+          // (na prática, os campos 12211 a 12214 de IBNR, PDR e IBNER, e a pequena sobra que algumas seguradoras têm)
+          const as = r[18] || 0;
+          x[9] += as; x[8] += r[5] - r[11] - as; }
         x[6] += r[16] || 0;
       }
     });
@@ -2488,11 +2494,11 @@
     cacheSin.set(ch, v);
     return v;
   }
-  const somaSin = (lista) => lista.reduce((t, x) => { if (x) for (let i = 0; i < 9; i++) t[i] += x[i]; return t; }, [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const somaSin = (lista) => lista.reduce((t, x) => { if (x) for (let i = 0; i < 10; i++) t[i] += x[i]; return t; }, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   // Um registro por ramo: Akad (A) e mercado inteiro (M), com a sinistralidade de cada um
   function ramosSin(B) {
     return IDX.linhas.map((l, li) => {
-      const m = B[li], M = somaSin([...m.values()]), A = m.get(AKAD) || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      const m = B[li], M = somaSin([...m.values()]), A = m.get(AKAD) || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
       // sinistralidade = sinistro ocorrido ÷ prêmio ganho (a mesma conta que a SUSEP publica)
       return { l, li, A, M, sinA: A[7] > 0 ? (A[1] / A[7]) * 100 : null, sinM: M[7] > 0 ? (M[1] / M[7]) * 100 : null, share: M[0] > 0 ? (A[0] / M[0]) * 100 : null };
     });
@@ -2512,13 +2518,13 @@
   const incDe = (x) => baseComp(x);
   function compMix(ramos, pegar) {
     let w = 0;
-    const acc = [0, 0, 0, 0], extra = [0, 0];
+    const acc = COMP_IDX.map(() => 0), extra = [0, 0];
     for (const x of ramos) {
       const peso = baseComp(x.A), y = pegar(x);
       if (!(peso > 0) || !y || !(baseComp(y) > 0)) continue;
       const iy = baseComp(y), py = partesDe(y);
       w += peso;
-      for (let j = 0; j < 4; j++) acc[j] += (peso * py[j]) / iy;
+      for (let j = 0; j < acc.length; j++) acc[j] += (peso * py[j]) / iy;
       extra[0] += (peso * y[5]) / iy; extra[1] += (peso * Math.min(0, y[8])) / iy;
     }
     return w > 0 ? { p: acc.map((v) => (v / w) * 100), salv: (extra[0] / w) * 100, resNeg: (extra[1] / w) * 100 } : null;
@@ -2691,7 +2697,7 @@
     const nomeCmp = cmp === "mercado" ? "mercado" : nomeCurtoCia(nomeEnt(cmp));
     const nomeR = ramo ? ramo.l.nome : null;
     const titulo = ramo ? `Composição do sinistro em ${esc(nomeR)}` : "Composição do sinistro";
-    const sub = `Quanto do sinistro da Akad${ramo ? ` em ${esc(nomeR)}` : ""} é indenização, despesa e aumento de reservas, comparado com ${cmp === "mercado" ? "o mercado" : `a ${esc(nomeCmp)}`} ${ramo ? (cmp === "mercado" ? "do ramo" : "no ramo") : "nos mesmos ramos"}.`;
+    const sub = `Quanto do sinistro da Akad${ramo ? ` em ${esc(nomeR)}` : ""} é indenização, despesa, reservas e assistência, comparado com ${cmp === "mercado" ? "o mercado" : `a ${esc(nomeCmp)}`} ${ramo ? (cmp === "mercado" ? "do ramo" : "no ramo") : "nos mesmos ramos"}.`;
     // valores da Akad (R$) e composições
     const Aval = ramo ? ramo.A : somaSin(Rc.map((x) => x.A));
     const cA = ab ? compDe(Aval) : null;
@@ -2699,11 +2705,11 @@
     const cC = !ab ? null : ramo ? compDe(pegar(ramo)) : compMix(Rc, pegar);
     const rotC = cmp === "mercado" ? "Mercado" : nomeCmp;
     // valores em R$ do comparado, nos mesmos ramos (o total soma as três partes; salvados ficam à parte)
-    const Cval = ramo ? (pegar(ramo) || [0, 0, 0, 0, 0, 0, 0, 0, 0]) : somaSin(Rc.map(pegar));
+    const Cval = ramo ? (pegar(ramo) || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) : somaSin(Rc.map(pegar));
     const totA = baseComp(Aval), totC = baseComp(Cval);
     const rs = (v) => (v < 0 ? "−" + reais(-v) : reais(v));
     const extraTip = (c) => `${c.resNeg < -0.05 ? `<div>Reservas liberadas: ${pct(-c.resNeg)} do sinistro</div>` : ""}<div>Salvados e ressarcimentos: ${pct(c.salv)} do sinistro</div>`;
-    const rot = (nome, tot) => `<span class="sn-cb-rot cn-rt" title="${esc(nome)}${tot > 0 ? ": indenizações, despesas e aumento de reservas, antes dos salvados e ressarcimentos" : ""}"><b>${esc(nome)}</b>${tot > 0 ? `<small>${reais(tot)}</small>` : ""}</span>`;
+    const rot = (nome, tot) => `<span class="sn-cb-rot cn-rt" title="${esc(nome)}${tot > 0 ? ": indenizações, despesas, reservas e assistência, antes dos salvados e ressarcimentos" : ""}"><b>${esc(nome)}</b>${tot > 0 ? `<small>${reais(tot)}</small>` : ""}</span>`;
     const barra = (c, quem) => !c
       ? `<span class="sn-stk vazio">${quem === "Akad" ? "A Akad não teve sinistro avisado" : "Sem sinistro avisado"} no período</span>`
       : `<span class="sn-stk sn-stk-g" data-tip="${esc(`<b>${esc(quem)}</b>${COMP_SIN.map((k, j) => `<div class="lin"><span><i style="background:${k.cor}"></i>${k.nome}</span><b>${pct(c.p[j])}</b></div>`).join("")}${extraTip(c)}`)}" role="img" aria-label="${esc(`${quem}: ${COMP_SIN.map((k, j) => `${k.nome} ${pct(c.p[j])}`).join(", ")}`)}">${c.p.map((v, j) => `<i style="width:${v}%;background:${COMP_SIN[j].cor};color:${COMP_SIN[j].tx}">${v >= 6 ? pct(v) : ""}</i>`).join("")}</span>`;
@@ -2719,7 +2725,7 @@
       : !cA
         ? `<p class="vazio">A Akad não teve sinistro avisado${ramo ? ` em ${esc(nomeR)}` : ""} no período.</p>`
         : `<div class="sn-cb">${rot("Akad", totA)}${barra(cA, "Akad")}${rot(rotC, totC)}${barra(cC, rotC)}</div>
-          <div class="sn-c4">${[0, 1, 2, 3].map(col).join("")}
+          <div class="sn-c4">${COMP_SIN.map((k, j) => col(j)).join("")}
             <div class="sn-c4-it"><h3><span class="sn-sw vazado" aria-hidden="true"></span>Salvados e ressarcimentos ${ajuda("sinSalv", "salvados e ressarcimentos")}</h3>
               <b class="sn-c4-v">${Aval[5] ? "−" + reais(Aval[5]) : reais(0)}</b>
               <span class="sn-c4-s">${pct(cA.salv)} do sinistro${cC ? ` · ${ppTxt(cA.salv - cC.salv)} vs ${esc(nomeCmp)}` : ""}</span>
@@ -3271,7 +3277,7 @@
         <summary>Como calculamos cada indicador</summary>
         <div class="tab-wrap"><table>
           <thead><tr><th>Indicador</th><th>Conta</th><th>Base da SUSEP</th><th>O que fica de fora</th></tr></thead>
-          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, como define o glossário do SES: prêmio direto + cosseguro aceito − cosseguro cedido (mais riscos vigentes não emitidos e retrocessões aceitas), bruto de resseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + serviços de assistência + variação das reservas de sinistros, como o IBNR, como define o glossário do SES. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização (comissão de corretagem, agenciamento e outros custos de aquisição) ÷ prêmio ganho, o índice de custo de aquisição que a SUSEP usa (IDC). Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho. A SUSEP não publica a comissão separada. Ao passar o mouse na despesa, aparece a divisão que a seguradora lançou no FIP, com os nomes da SUSEP: custos de aquisição de vigência do risco e outros. Essa divisão depende de como cada uma classifica o custo.</td><td>SES (Ses_seguros); divisão: FIP, quadro 8</td><td>–</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros e variação de reservas (sinistro ocorrido − sinistro avisado), cada uma ÷ a soma das quatro. Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
+          <tbody><tr><th scope="row">GWP</th><td>Prêmio emitido, como define o glossário do SES: prêmio direto + cosseguro aceito − cosseguro cedido (mais riscos vigentes não emitidos e retrocessões aceitas), bruto de resseguro.</td><td>SES (Ses_seguros)</td><td>Correção pela inflação.</td></tr><tr><th scope="row">Market share</th><td>GWP da seguradora ÷ GWP de todas as seguradoras, no mesmo ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Market share (total)</th><td>GWP da Akad nos ramos acompanhados ÷ GWP do mercado nesses mesmos ramos.</td><td>SES (Ses_seguros)</td><td>Ramos em que a Akad não atua.</td></tr><tr><th scope="row">Posição no ranking</th><td>Ordem das seguradoras pelo GWP no ramo e período.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Crescimento</th><td>GWP do período ÷ GWP dos mesmos meses do ano anterior, menos 1.</td><td>SES (Ses_seguros)</td><td>–</td></tr><tr><th scope="row">Sinistralidade</th><td>Sinistro ocorrido ÷ prêmio ganho, a mesma conta que a SUSEP publica. Sinistro ocorrido = sinistros avisados (indenizações + despesas com sinistros − salvados e ressarcidos) + serviços de assistência + variação das reservas de sinistros, como o IBNR, como define o glossário do SES. Prêmio ganho = parte do prêmio que corresponde ao período já decorrido das apólices. Ambos líquidos de cosseguro.</td><td>SES (Ses_seguros)</td><td>Recuperação de resseguro.</td></tr><tr><th scope="row">Despesa comercial</th><td>Despesa de comercialização (comissão de corretagem, agenciamento e outros custos de aquisição) ÷ prêmio ganho, o índice de custo de aquisição que a SUSEP usa (IDC). Usa o prêmio ganho porque essa despesa é apropriada ao longo da vigência da apólice, no mesmo ritmo do prêmio ganho. A SUSEP não publica a comissão separada. Ao passar o mouse na despesa, aparece a divisão que a seguradora lançou no FIP, com os nomes da SUSEP: custos de aquisição de vigência do risco e outros. Essa divisão depende de como cada uma classifica o custo.</td><td>SES (Ses_seguros); divisão: FIP, quadro 8</td><td>–</td></tr><tr><th scope="row">Composição do sinistro</th><td>Indenização administrativa, indenização judicial, despesas com sinistros, variação de reservas e serviços de assistência, cada uma ÷ a soma das cinco. Serviços de assistência vêm do campo do FIP; a variação de reservas é o resto do sinistro ocorrido (campos de IBNR, PDR e IBNER do FIP, mais uma sobra pequena em algumas seguradoras). Salvados e ressarcidos aparecem à parte, ÷ a mesma soma, assim como a liberação de reservas. Em todos os ramos, a composição do mercado ou da concorrente é ponderada pelo sinistro da Akad em cada ramo.</td><td>FIP, quadro 6, e SES</td><td>Seguradoras sem o quadro 6 e recuperação de resseguro.</td></tr><tr><th scope="row">Recuperado do resseguro</th><td>Receita com resseguro sobre os sinistros avisados ÷ sinistro ocorrido da Akad.</td><td>FIP, quadro 6, e SES</td><td>Parte do resseguro ligada a IBNR e IBNER.</td></tr><tr><th scope="row">Prêmio por estado</th><td>Prêmio direto da seguradora no estado.</td><td>SES (SES_UF2)</td><td>Cosseguro aceito: a SUSEP só publica o prêmio direto por UF.</td></tr><tr><th scope="row">Market share dos concorrentes</th><td>GWP da seguradora nos ramos acompanhados ÷ GWP do mercado nesses ramos.</td><td>SES (Ses_seguros)</td><td>–</td></tr></tbody>
         </table></div>
         <p>Na SUSEP, R.C. Profissional (ramo 0378) reúne os produtos E&amp;O e RCPM, que a Akad acompanha separados internamente.</p>
       </details>`;
