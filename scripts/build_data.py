@@ -242,12 +242,15 @@ def processar(zip_path):
     CAMPOS_AQ = {"12479": 0, "12486": 1}
     CAMPOS_SIN = {"12182": 1.0, "12196": 1.0, "12207": -1.0}
     CAMPOS_COMP = {"12183": (0, 1.0), "12187": (1, 1.0), "12196": (2, 1.0), "12207": (3, 1.0),
-                   "12216": (4, 1.0), "12226": (4, -1.0), "12227": (4, -1.0), "12228": (4, -1.0)}
+                   "12216": (4, 1.0), "12226": (4, -1.0), "12227": (4, -1.0), "12228": (4, -1.0),
+                   # 1e) variação das reservas (IBNR, PDR parcela IBNR, IBNER e ajuste de salvados da PSL) e serviços de assistência
+                   "12211": (5, 1.0), "12212": (5, 1.0), "12213": (5, 1.0), "12214": (5, 1.0), "12215": (6, 1.0)}
     aq = {}
     inc = {}
     incc = {}  # ficha do concorrente: sinistro incorrido, todos os ramos
     aqc = {}   # ficha do concorrente: comissão e outros custos, todos os ramos
-    comp = {}  # (mes, cia, ramo) -> [ind. administrativa, ind. judicial, despesas, salvados, recuperação de resseguro]
+    comp = {}  # (mes, cia, ramo) -> [ind. administrativa, ind. judicial, despesas, salvados, recuperação de resseguro,
+    #                               variação de reservas (12211 a 12214), serviços de assistência (12215)]
     try:
         alvo = next(n for n in zf.namelist() if n.lower().replace(" ", "") == "ses_valoresmovramos.csv")
         with zf.open(alvo) as raw:
@@ -279,7 +282,7 @@ def processar(zip_path):
                     continue
                 k = (mes, c[i_e].strip(), ramo)
                 if jc is not None:
-                    comp.setdefault(k, [0.0] * 5)[jc[0]] += jc[1] * val
+                    comp.setdefault(k, [0.0] * 7)[jc[0]] += jc[1] * val
                 if sinal is not None:
                     inc[k] = inc.get(k, 0.0) + sinal * val
                 if j is not None and k in seg:
@@ -354,7 +357,7 @@ def processar(zip_path):
     seg_rows = []
     for (m, c, r), a in seg.items():
         v = [mil(x) for x in a]
-        x = [mil(z) for z in comp.get((m, c, r), [0.0] * 5)]
+        x = [mil(z) for z in comp.get((m, c, r), [0.0] * 7)]
         if any(v) or inc.get((m, c, r)) or any(x):
             q = aq.get((m, c, r))
             # comissão e outros custos de aquisição (null quando a SUSEP não abriu), sinistro incorrido
@@ -400,7 +403,8 @@ def processar(zip_path):
                     "despesa_comercial", "despesa_resseguro", "receita_resseguro",
                     "comissao", "outros_custos_aquisicao", "sinistro_incorrido",
                     "indenizacao_administrativa", "indenizacao_judicial", "despesa_sinistro",
-                    "salvados_ressarcidos", "recuperacao_resseguro"],
+                    "salvados_ressarcidos", "recuperacao_resseguro",
+                    "variacao_reservas", "servicos_assistencia"],
             "ufm": ["mes", "ramo", "uf", "premio_mercado", "premio_akad", "sinistro_mercado", "sinistro_akad"],
             "ufa": ["ano", "ramo", "uf", "cia", "premio"],
         },
