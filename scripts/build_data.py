@@ -492,7 +492,15 @@ def main():
         tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
         tmp.close()
         zip_path = tmp.name
-        baixar(zip_path)
+        try:
+            baixar(zip_path)
+        except (OSError, urllib.error.URLError) as e:
+            # SUSEP fora do ar: não é erro do painel. Os dados ficam como estão
+            # e a execução do dia seguinte tenta de novo.
+            os.unlink(zip_path)
+            print(f"::warning title=SUSEP fora do ar::Não foi possível baixar a base ({e}). "
+                  "Os dados não mudaram; a próxima execução tenta de novo.", flush=True)
+            return 0
 
     conc, dados = processar(zip_path)
     checar(dados)
